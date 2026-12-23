@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Circle riddle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Draw one line, spinning circles redraw it, and a friend guesses what it is.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://tinyarena996-source.github.io/tinyarena-media/play/">
+<meta property="og:title" content="Circle riddle: can you guess the drawing?">
+<meta property="og:description" content="It starts with only 2 circles. Then draw your own.">
+<meta property="og:image" content="https://tinyarena996-source.github.io/tinyarena-media/play/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#07070c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Inter;src:url(inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>
+:root{color-scheme:dark;--bg:#07070c;--ink:#f2f2f7;--dim:#a9a9ba;--card:#171722;--pink:#ff3b6b;--yellow:#ffc83b;--green:#3bff9a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;
+ -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+header{display:flex;align-items:center;gap:8px;padding:8px 16px;min-height:60px}
+header b{flex:1;font-weight:800}
+#stage{flex:1;position:relative;min-height:0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1{margin:0;font:900 clamp(30px,9vw,44px)/1.02 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+p{margin:0}
+.top{position:absolute;left:16px;right:16px;top:4px;text-align:center;pointer-events:none}
+.top p{margin-top:8px;color:var(--dim);text-wrap:balance}
+button,.btn{font:800 16px/1.1 Inter,system-ui,sans-serif;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#262634;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--yellow);color:#17110a}
+button:disabled{opacity:.55;cursor:default}
+button.icon{width:44px;min-height:44px;padding:0;border-radius:22px;display:grid;place-items:center}
+button.icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+input{font:600 17px Inter,system-ui,sans-serif;color:var(--ink);background:#0f0f18;border:2px solid #3a3a4c;border-radius:14px;height:50px;padding:0 14px;width:100%;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.panel{padding:10px 16px 16px;display:grid;gap:12px}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(7,7,12,.72);overflow:auto}
+.card{width:100%;max-width:400px;background:var(--card);border-radius:26px;padding:24px 20px 20px;display:grid;gap:14px;text-align:center}
+.card .big{font:900 clamp(56px,19vw,84px)/.95 Inter,system-ui,sans-serif;letter-spacing:-.04em}
+.card p{color:var(--dim)}
+.card a{color:var(--dim);font-size:15px;padding:8px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#111;border-radius:20px;padding:10px 18px;width:max-content;max-width:calc(100% - 32px);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;padding:0;border:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ff3b6b,#ffc83b,#3bff9a,#3ba7ff,#b36bff)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#ff3b6b,#ffc83b,#3bff9a,#3ba7ff,#b36bff)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:var(--ink)}
+.count{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.count output{font-weight:800;min-width:6.4em}
+label{font-weight:800}
+#us{color:var(--dim);font-size:15px;text-align:center;padding:8px}
+#blanks{font:900 24px/1.2 Inter,sans-serif;letter-spacing:.22em;margin-right:-.22em;color:var(--ink);overflow-wrap:anywhere}
+.nope{animation:nope .3s}@keyframes nope{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.nope{animation:none}}
+</style></head><body>
+<div id="app">
+ <header><b>Circle riddle</b><button class="icon" id="sound"></button></header>
+ <div id="stage"><canvas id="cv" aria-label="Drawing area"></canvas>
+  <div class="top"><h1 id="title">Draw one line</h1><p id="sub">Use your finger. Spinning circles will copy it.</p></div>
+ </div>
+ <div class="panel" id="pIdle"><button id="daily">Guess today's riddle</button></div>
+ <div class="panel" id="pMake" hidden>
+  <div class="count"><output id="nOut" for="n"></output><input type="range" id="n" min="1" max="60" value="60" aria-label="Number of circles"></div>
+  <div class="row"><button id="again">Draw again</button><button id="video">Save video</button></div>
+  <button class="go" id="toRiddle">Make a friend guess it</button>
+ </div>
+ <form class="panel" id="pRiddle" hidden>
+  <label for="word">What did you draw?</label>
+  <input id="word" maxlength="18" autocomplete="off" placeholder="cat">
+  <div class="row"><button type="button" id="back">Back</button><button type="button" id="tryIt">Try it first</button></div>
+  <button class="go" id="send">Get the riddle link</button>
+ </form>
+ <form class="panel" id="pGuess" hidden>
+  <div class="row"><input id="guess" autocomplete="off" maxlength="18" placeholder="Your guess" aria-label="Your guess" style="flex:2"><button class="go">Guess</button></div>
+  <button type="button" id="giveUp">Show me the answer</button>
+ </form>
+ <div class="panel" id="pEnd" hidden>
+  <div class="row"><button id="brag">Share result</button><button id="more">Another riddle</button></div>
+  <button class="go" id="mine">Draw your own</button>
+  <a id="us" href="https://www.instagram.com/tinyarenasims/" target="_blank" rel="noopener">More circles from @tinyarenasims</a>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const PREVIEW_URL = 'https://tinyarena996-source.github.io/tinyarena-media/play/';
+// Shared by all three toys: canvas sizing, sound, saving, sharing, and the Tiny Arena look.
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const RGB = [[255,59,107],[255,138,59],[255,200,59],[59,255,154],[59,167,255],[179,107,255]];
+// t from 0 to 1 walks pink, orange, yellow, green, blue, purple
+function rainbow(t, a = 1) {
+  const x = clamp(t, 0, 1) * (RGB.length - 1), i = Math.min(RGB.length - 2, x | 0), f = x - i;
+  const c = RGB[i].map((v, k) => Math.round(lerp(v, RGB[i + 1][k], f)));
+  return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+}
+
+// Keeps a canvas sharp. onSize(w, h) gets CSS pixels.
+function fitCanvas(cv, onSize) {
+  const ctx = cv.getContext('2d');
+  const fit = () => {
+    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    if (!r.width || !r.height) return;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    onSize(r.width, r.height);
+  };
+  const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+  return ctx;
+}
+
+// House ball: dark rim, light body, highlight top left. Drawn once per colour, then stamped.
+const sprites = new Map();
+function ball(ctx, x, y, r, t) {
+  const key = Math.round(t * 40);
+  let s = sprites.get(key);
+  if (!s) {
+    s = document.createElement('canvas'); s.width = s.height = 96;
+    const c = s.getContext('2d'), col = rainbow(key / 40);
+    c.fillStyle = col; c.beginPath(); c.arc(48, 48, 46, 0, TAU); c.fill();
+    let g = c.createRadialGradient(40, 36, 8, 48, 48, 46);
+    g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(.55, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)');
+    c.fillStyle = g; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(33, 28, 10, 6, -.6, 0, TAU); c.fill();
+    sprites.set(key, s);
+  }
+  ctx.drawImage(s, x - r, y - r, r * 2, r * 2);
+}
+
+// ---- saving (one browser only; works without it)
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ta-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('ta-' + k, JSON.stringify(v)); } catch {} }
+};
+
+// ---- sound, all synthesized
+const snd = {
+  ac: null, out: null, on: store.get('sound', true), last: 0,
+  wake() {
+    if (!this.on) return;
+    if (!this.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      this.ac = new AC();
+      const lim = this.ac.createDynamicsCompressor(); lim.connect(this.ac.destination);
+      this.out = this.ac.createGain(); this.out.gain.value = 1; this.out.connect(lim);
+    }
+    if (this.ac.state !== 'running') this.ac.resume().catch(() => {});
+  },
+  tone(f, len = .25, vol = .3, type = 'sine', slide = 1) {
+    if (!this.on || !this.ac || this.ac.state !== 'running') return;
+    const t = this.ac.currentTime, o = this.ac.createOscillator(), g = this.ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide !== 1) o.frequency.exponentialRampToValueAtTime(f * slide, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + len + .02);
+  },
+  // step n of a major pentatonic scale
+  step(n, len, vol, type) { this.tone(196 * 2 ** ((Math.floor(n / 5) * 12 + [0, 2, 4, 7, 9][n % 5]) / 12), len, vol, type); },
+  chord(base = 5) { [0, 2, 3, 5, 7].forEach((n, i) => setTimeout(() => this.step(base + n, .9, .16, 'triangle'), i * 55)); }
+};
+const ICON = {
+  on: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>',
+  off: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/></svg>'
+};
+function paintSound() { $('sound').innerHTML = snd.on ? ICON.on : ICON.off; $('sound').setAttribute('aria-label', snd.on ? 'Turn sound off' : 'Turn sound on'); }
+$('sound').addEventListener('click', () => { snd.on = !snd.on; store.set('sound', snd.on); snd.wake(); paintSound(); });
+addEventListener('pointerdown', () => snd.wake(), true);
+addEventListener('pointerup', () => snd.wake(), true);
+paintSound();
+
+// ---- sharing
+let toastTimer;
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600); }
+// On our own site the page's address is the link. Inside the private preview it is the preview's address.
+const hosted = /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname);
+const pageURL = () => hosted ? location.origin + location.pathname : PREVIEW_URL;
+async function share(text, url) {
+  if (hosted && navigator.share) {
+    try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied. Paste it to a friend.'); }
+  catch { toast('Copying was blocked in this browser.'); }
+}
+</script>
+<script>
+// Our own drawings from posted videos, one a day in this order. 'answer|also accepted', then the circles.
+// To add one: append at the end. Changing the order changes past days.
+const RIDDLES = [
+  ['candy cane|cane', 'i0i0i0hzi0hzhzhzi0hzhzhzhzhzhzhzi0hzi0hzhzhzi0hzhzhzi0i0hzi0i0i0hzi0i0i0hzi2i0hzi1i4hwi2i3i2hyiai0hzi4ikhdihjniaf1kplrq3k8fgk0mihlkihhhniihuhxiehshwi4hvi1i3hwhzi1hwi1i0hyhzi0hzi0hzi0i0hzhzi0hzi0hzi0i0hzi0i0hzi0i0hzi0hzi0i0hzi0i0hzi0i0hzi0i0i0hz'],
+  ['santa hat|hat|christmas hat', 'hzi0hzi0hzhzi0hzi0i0hzi0i0i0i0hzi0hzhzi0hzhzi0hzi0hyhzi1hyi0hxhyhzhzi0i1hzi5hyi0hshzi2i5ibi0hui6i2ihi3hwhphfi3jtmrh8iws4jujafsi0hpi5jqiqiwhvhyhshqhwhzi3iai1i2huhvhxhxi0i0i2i1i0hyhyhyi0i0i0i0i1i0i0hzhzi0hzi0hzhzi0i0i0i0hzhzhzhzi0hzi0i0hzhzhzhzi0'],
+  ['reindeer|deer|moose', 'i0hyi0hxhzi1hzi0hzi1hzi0i0hxi0huhzi4i0hwi0hzi0hwhzi4hziji0hthzi0i0hyi0hri0hnhzi1hzirhzi6hzi7hzibhzi1hziehzk3i0hxhzldhzrjhzdrhzhxi0kvhzh6i0i4hzhwi0j8i0ibi0i7hzhihzhmhzhni0imhzhpi0i2hzhyi0i7i0i2hzhpi0i5hzhxhzhti0i0i0i1i0i0i0i0i0i1hzhzi0i1i0i0hzhz'],
+  ['snowman', 'i0hzhzi1i0hyi0hzhzi1i0hyhzi1i0hyi0hzhzi0i0hzhzi2i0hzi0hwhzi4i0hxhzi0hzi3i0hwi0hwhzi2hzi9i0hsi0hwi0hqhzijhzi3hzjohzj1hzswhzhii0n2hzhmhzhmhzhxi0i0hzhxi0i9hzhyhzhsi0i4hzhwi0i6hzhvi0i0i0i1hzhxi0i2i0i0hzhxi0i1hzi0i0i0i0i0hzhzi0i0hzhzi0i0i0i0i0i0hzhy'],
+  ['mitten|glove', 'hzi0i0hzhzhzi0hzi0i0i0i0i0hzhzi0hzi0i0i1i0i1hzhzhzhzhzi0hzi0hzhzhzhzi1i0i2i2i0i0i1hxi0i5hqi9i0hyifi5hqiihch9hliqgyhmectcj2iojck0iuhygyieh6hxi0hxhzi5hyhwi2hzhzi3hzhyi0i0hxi2hyi0i1i1hzi0hyhyhzhzhyi0i0hzi0hzhzhzi0hzi0i0hzi0i0hzhzi0hzi0i0hzhzhzhzhz'],
+  ['stocking|sock|christmas stocking', 'i0hzhzi0i0i0i0hzhzhzhzi0i0hzhzhzhzhzi0i0i0hzhzi0i0i0i0i0i0hzi0hzhyi0i1hzhzhzhyhyhyi2i3hwhti0i4i4hui9hkhuhphxjoi4h7jnm5sujvizemjpiyh0j6idhmhqi4i2i7hxhwi2hyhxi1hzhzi1hzhyi0hzhzi0i0i0hzhyhzi1hzhzi0hzhzhzi0i0i0hzi0hzhzi0i0i0hzhzi0hzhzi0i0hzi0i0hzhz'],
+  ['snowflake', 'i0hzhzhzi0hzi0hzi0i0hzioi0hzhzi0i0i0hzi0i0i0hzi7i0hzhzhzi0i0i0hzi0hzi0hwhzi0hzi0i0hzi0hzi0i0hzkji0hzi0hzi0hzhzhzi0i0hzu5i0hzi0hzi0i0i0hzhzhzi0kahzi0hzhzhzhzhzi0i0i0hzh9i0hzhzhzhzi0i0i0hzhzi0j4hzi0hzhzhzhzi0hzi0i0hzhwi0hzi0i0i0i0hzi0i0i0hzhwi0hz'],
+  ['penguin', 'hzhzhzi0hyhzhzhzhzhzi0i0hzhzi0hzhyi1hzi0hxi2hzhzi2i1hzhyhzi0hzhzi3i3i0i6i2iahzhxi3hthvi4hyi2hpi0hui3j4i4hkhzimi7hpiam2uwhhj7hzjsi8h1hjiiheihighnigi9igi0i7i6hshui5i4hxi1i1i0hyi4i3hvi2hxi1hzi1hzhyhzhwhzhzhzhzhzhzhzi0hzi0hyi0hyi0i0hzi0hzi0hzi0i0hz'],
+  ['mushroom', 'i0hzi0hzi0hzi0hzi0hzi0hzhzi0hzi0hzi0hzi0hzi0hzi0hzi0hzi0hzi1i0hyi0hwi0hxi0hzi0hzi0hyi0hzi0hzi0hui0huhzikhzjphzivi0g6hzwghzh0hzhyi0jvi0izhzhuhzhchzhkhzhxi0i1i0i0hzhzhzhzhzhyhzhzi0i1i0i2i0i1hzhzhzhzhzhzhzhzi0i0i0i0hzhzhzhzhzhzhzhzi0i0i0i0i0i0i0i0'],
+  ['apple', 'i0hzhzi0i0i0i0i0hzi0hzi0hzi0i0i0hzi0hzi1i1i1i2hzi0hyhyhyhyi1i0i1i0hzhxi0hxi4i1i5i3i2hzi3i1i8iciaiehwi3hnhqi6i3injbiijhhdiogp8276m1hbhvhbhliqi9imihi3i3hvhwhxhvi3hvi6i0i7i4i5i4i1i3hzi1hzi1hzi1hyi0hyhzhzhzhzhzhzhzhzhyi0hzi1i0i1i0i0i0hzi0i0i0i0i0hz'],
+  ['cat', 'i0hzi0i0i0i0hzhzi0i0i0hzi0i0i0i0i0hzi0i0i0i0hzhyi0i0i0i0hzhyi0i1hzhxi0i1i0i0i0hyi0i0i0i3hzhui0i6hzhui0hwi0irhzgii0jai0iji0h0hzv3hzjvi0hsi0igi0hmi0hzhzi8i0hshzi4i0hxhzi0i0i1i0hzi0hzhzi1i0hyi0i0i0i0i0hzhzi1i0hzi0i0i0i0hzhzi0hzi0i0i0hzhzi0i0hzi0hz'],
+  ['cactus', 'hyhzi1i0hzi0hyhzi1hyhzhzhzi0i1hzi1i0i1i0hzhzhyi0hzi3hxi2hri5i1hyi5hwhxhxhzi3hxhxi7i8hzhyhwhpi5i9imi2foiqhwi0hdj2h1jag5ryi3hpi1kmj0j1idicgih3iji3hji3i5i0iohihti8hui9hui7hxi7huhxi2i2i2i0hxhxi0hzhxi1i1hzi1hyhyi1hzhzhzi1hzi0hzhzi0i0hzhzhzi0i1i0i0i0'],
+  ['house|home', 'i0i0hzhzi0i0hzi0hzhzhyi0i0i0hzhzi0i0i0i0hyi0hzi1hyhzhzhxi1i1hyhyi1i3hyi2hzhyhti1i4hyhti2i9hxhti8hqhxi1ighshzhyhnh6im9arqinjdhrinhhhhhsi9hviihyiqhshihsi8hxhvi2hzi1i5i0hzhwi2hxi2i0hyhyhyi2i0hyhzi0i1hzi1hyhyhzi1hzhyi0i0i0i0i0i0hyi0i0i0hzhzi0hzi0i0'],
+  ['gingerbread man|gingerbread|cookie', 'hzhzi0i0hzi0i0hzhzhzhzhzhzhzi0hzi0hzi0i0i0i0hyhzi0hzi0hzhzi3i0i1i0i0i4hzhyi1hxi7i2i6hthvi4i0idhrh6jpi3inikilhlhwj2hlberoi0jjikithkhuhsi1gdjqhxifhshkibi6i5hzi8hti0hyi1i4huhvhyhzhzi0i0hzhzhzi3i3i0i0i0hzi0hzhzi0hyhxi0i0i0hzhzi0hzi0i0i0hzhzhzi0i0hz'],
+  ['bell', 'hzi0i0hzi0hzi0hzhzi0i0hzhzi0i0hyi0hyi0hyhzi0hzi1i0hzhzi0i0hwhzi3hzi1hzi8hzi0hzi5i0hvhzi9hzi7hzifhzi8i0hpi0hjhzi8i0hihzuqhzk8i0jqhzfyhzhsi0ihi0iwi0i2i0i5hzhwi0i3i0i2i0i1hzhzhzhxhzhzhzhxi0i0hzhxhzhzhzhyi0i0hzhzi0i0i0i0i0i0i0i1i0i0i0i0hzhzi0i0hzhz'],
+  ['umbrella', 'hzhzi0hzi0hzi1i0hzhyi0i1i0hzhzi2hzi0hyi0i0hyhvi0hzhyi1hyhzhyhxhwi4i3i1hyi2hxi2i6i1i8i4i5hzici0idhviggoi9i6itj2jyg3g7kdt8hbgsgtjyf8llh1ibjdgwiahqi4hwi4i0i6i6hyi3i2iehuhuhwhshxhzhvi3i6hui1hzi0i0hzi0i1i1hyhzi0i1hzhzhzhzi0hzi0hzi0hzhzi0i0i0i1i0hzhz'],
+  ['guitar', 'hzi0i0hzhzi0i0hzi0hzi0hzhzi0i0hzi0hzi0hzi0hzhzi0hzi1i0hzi0hyhzi0hzi0hzi0i0hzi0hzi0hvhzi9i0hzi0hvi0hohziji0hthzjdhzjahzsji0iqi0n9hzgii0idhzhrhzhui0i8i0i1hzhwhzhxi0i3hzhzi0i1hzhyhzhzhzhzi0i2hzhyi0i0hzhzi0i0hzhzi0i0hzhzhzhzi0i0i0i0hzhzi0i0hzhzi0i0'],
+  ['lightning|lightning bolt|bolt|thunder', 'hzhzi0hzhzhzhzhzhzhzi0hzhzhzi0hzi0hzhzi0hzhzi1hzi0hzhzi2i0i0hzhzi0hzhyi1i0hzhyi1i0hzhrhuhyhyi4hzi0hyh6hhhyhvj1gpi5hthc8ri2h6jueohxi4jggehui6i3ilhwhzi3hqhxi1i1i6hxhyhzi0hyhyhyi0hzhyi0i0hzhyhxhzi0hyi0hzhzhzhyhzi0hzi0hzi0hzi0hzi0i0hzi0i0hzhzhzi0i0'],
+  ['heart', 'i0i0i0hzhzi0i0hzhzi0i0i0hzi0i0hzhzi0i0hzhzi0i0hzhzi0i0hzhzi1i0i0hzi1i0hzhzi1i0hzhzi3i0i0hzi4i0hyhzi7i0i0hzirhzhdi0i4i0wbi0fahzhehzjehzibi0ifhzi0i0i5hzi0i0i4hzi0i0i2hzhzi0i1hzi0i0i1hzi0i0i0hzi0i0i0hzi0i0i0hzhzi0i0hzi0i0i0i0i0i0i0hzi0i0i0hzi0i0i0'],
+  ['moon|crescent', 'i0hzi0i0i0hzi0i0hzhzi0hzi0i0i0hzi0i0hzhzi0hzi0i0i0hzi1i0hzhzi1hzi0i0i0hyi2i0hzhzi3hyi1i2i2hwi8i1i0i0iehtibicidhbm1isgi68fbjyefe9jpesjgi9hzhxifhsi4i4i2hvi6i0hzhzi3hyi1i1i0hyi2i0i0i0i1hzi0i0i0hzi1i0i0i0i0hzi0i0i0hzi0i0i0i0i0hzi0i0i0hzi0i0i0i0i0hz'],
+  ['gift|present|gift box', 'hzhzhyhzhzi0i0hzhzi1hzhzhzhzhyi0hzi0hzi0hzhzi0i0hzi0hyi1hzi0hzhzi0i0hyhzi1hyhwi9hzhzhqhqiii2hii8hvi7hzhyi6i7hdhugtifa5tahzhiiiipifi5h1i8hoichxiohrhki4i2i0hzhsi6hzi0hzhzi2i1hui0hzi0i0hyi0i3i0i0hxhzhzi0i0hzi0i0i0i0i0i0hyi0hzi0hzhzi0i0i0i0hyi0i0hz'],
+  ['crown', 'hzhzi1hzi1hzhxi4hzhzhzhzhxhyhxhzi3hyi2hxhyi9hzhxi0i1hxhzhxi0hyi1i1hwi0i3i2i4i1i0hvhzhli5hti6i8h0icjci3i3hmhug2i8ehkfd6r8hzh6h9glhzhzigi2hsi2hnidhjjthqgwi0i0i6i2hxi0hwi2hwi6i0hwi1i2i2i1hxhzhxi0hyi1i0hyhzhzi1i1hzhzhzi0hyi0i0hzhzi3hzhxhzhzi1i0hzi0'],
+  ['whale', 'hzi0i0hzhzi0hzi0i0i0i0i0i0i0hzi0i1i0hzi0i0i0i0i0i1i1hzi0i1hzi1i0i3i2hvi0i3hyi0i1i2i4hvi0i7hyi2i0i4i6h7hfithkh0j5hvjvpeprglh7lpf7huhsi8ikhkhyhyi7i7hqi4ighxi0hwi2i4hwi1i4i1i2hxi1i1hzi0i0i1i1hzi0i0i0i0hzi0i0i0hzhzhzi0hzi0i0i0i0hzhzi0hzi0hzi0i0hzhz'],
+  ['owl', 'i0hzi0hzi0hzi0hzi0i0hzhyhzhzi0i0hzhzi0i0hzi0i1hzi0hzhzi0hzi0hzi2hzi1i0i6i2i7i0i0i3i3i0i0i1i0hvhzhoi1ijhrhzi0i1hyhrigexuvhzhyigjwi9iih9h4isikhmhui3i0hvi0hwi1i1hzhsi7hzi0hzi1hzi0hzhyi0i0hyhxhzhzi1i0i0i0i1i0i0hzi2hyi1hzhzi0i0hzhzi0i0i0i0i0i0i0hzhz'],
+  ['light bulb|bulb|lamp', 'i0hzi0hzi0hzi0hzi0hzi0hyi0hzi0hzi0hzi0hzhzi0hzi0hzi1hzi1hzi1hzi1hzi2hzi2hzi1i0hzi0hzhzi0hzi1hzi0hzi0hzi6hzilhzixi0h1hzvki0h4i0l5i0jci0i6hzhqhzhrhzhwi0i0i0i0i0i0i0i1i0i2i0i2i0i1i0i0i0i0i0i0i0i0hzhzhzhyhzhyhzhyhzhzhzhzhzhzhzhzi0i0i0i0i0i0i0i0i0i0'],
+  ['fish', 'i0i0hzhzi0i0i0i0hzhzi0i0hzhzi0i0hzhzhzhzi1i0hyhzhzi0i0i0hzhzi0i0hxhzi3i0hxhzhxhzi3i0hxhzhzi0hwhzi2i0i3i0gthzjzi0h2hze6hzkpi07ti0g7hzfvi0i7hzidhzhii0i9hzhxi0hzhzhxi0hzi0i2hzhwi0i0i0i1hzhxi0i0hzhzi0i0hzhzi0hzi0i1hzhzi0hzi0i0hzhzi0i0hzhzi0i0hzhzi0'],
+  ['hand', 'i0i0i1i0hyhyhzi1hzi0hzi0hxhyi0hzhyi2i0i2i1hzhzi1hwi4hzhvhyi5i2hxhzhvhyhvi4i8hxi5hwhzhrhqhahwhei5juh9gzithlijh6jfhfldhurfj0g7hij5htikiji4ijhtk3ilgxhwhpi7i0i1hxhvi2huhui9hyi4hxhzhxi1hzi0i2i5hyi0hxi1i0i1hzhzi2hzhxi0i0i0hzhzhyhzi0hzhzi1hzhzhyhzhzi0'],
+  ['diamond|gem', 'i0hzi0i0i0i0i0hzi0i0i0i0i0i0i0i0i0i0i0i1i0hzi0i0i0i1i0i0i0i0i0i0i0i1i0hzi0hzi0i4i0hzi0hzi0i5i0i2i0i1i0i3i0ini0hzhzhmi0vdi0evi0hxhzjwi0imi0i2i0hzi0ici0i0i0hyi0i5i0i0i0i0i0i1i0i1i0i0i0hzi0i1i0i0i0hzi0i1i0i0i0i0i0i0i0i0i0i0i0hzi0i0i0i0i0hzi0i0i0i0'],
+  ['tree|christmas tree|pine tree', 'i0hzhzi0i0hyhzhzhzhzi0hyhzi0hzi2i0hzhzi0i0hzhzi0i0hxhzhvi0hthzi7i0i1hzi0i0hzhzi2hzhzhzhqi0hei0hohzisi0h8hziahzhyi0g9hzgjhzkbhz6ki0i4hzh4hzh7i0i0i0hjhzh3i0ighzi3i0i7hzhui0i0hzhxi0i0hzhqhzhwi0i3hzi1i0i1hzhzhzi0i0hzi0hyhzhwi0hzi0i0hzhzi0i0hzi0hzhz'],
+  ['duck', 'i0i0i0hzhzi0hzi0i0hzi0hzi0i0hzi0hzhzi0hzhzhzi0hzhzi0hzhzi0hzhyhzi0i3i0hyi0huhzi5i2i2hvhxhwhyiei6hshti3hlh9i3jaidhajmhbtvi6igfifrjbi5i5ithrh4hohui6i9i8i7hrhvi1hwi0i1hzi1hzi0hzhxi1i1hzi0i0hzhyi0i0hyi0i0i0i0hzi0hyhzi1i0hzi0hzhzi0hzi0hzi0i0hzhzi0hz'],
+  ['elephant', 'i0i0hzhzhyhzhzhzi1hzi0i0hzhzhzi0i0i0hyi0i0i0i1i2i2i3hyhzhzhzi2hyi0i3hxhyhyi0i2i1hyhyhxhxi9i0ihipiehyidhojkhxi0j0eqg0kytngpjwj7fgilhqijiygwi2h7hshrhoibhzi7i3hui2hxi7i1i6i6i6i3i2i1i2i3i0i1hyi1hyhyi1i0i1i0hyhzhyhyhyi0i0i1i0hzi0hzi0i0hzi0hzhzi0hzi1'],
+  ['ice cream|ice cream cone|cone', 'i0i0hzi0i0hzhzi0hzi0hzi0i0i0i0i0hzi0i0hzhzi0i0i0hzi2i0hyi0hzhzi1hzi2hzi2i0hvhzi4i0hzhzi8i0hthzi7hzhzhzi9i0iei0ibi0hshztnhzgvhzlahzioi0j2i0i3i0iahzhuhzi6i0i5i0i2i0hzhzhyi0i4hzi0i0i1hzhyi0i1hzi0hzi0i0i1i0hzi0i0hzhzi0i1i0i0i0i0i0hzhzi0i0i0hzhzi0i0'],
+  ['butterfly', 'i0i0i0i0hzhzi0i0i0i0i0i0hzhzi0i1hzi0i0i0hzi0i0i2hzhyi0i0i0i1i0i1hzhxi0i4hzi1i0hzhzi0i0iahzhxi0i1i0ibi0ichzh5i0k8hzjgi0jkhzhni06whziahzjji0jbhzjri0gzhzi9i0i4i0hyhzi6hzi6i0hxhzi2i0hzhzi3i0hzhzi1i0i1i0hzi0hzhzi1i0hzi0i0i0i0i0i0i0hzi0i0i0i0hzi0i0hz']
+];
+</script>
+<script>
+{
+const K = 30;                         // circles at speeds -30..30, so 60 of them
+const LADDER = [2, 4, 7, 12, 20, 60]; // how many circles the friend sees, lap by lap
+const LAP = 5;                        // seconds for one full drawing
+let W = 300, H = 400, mode = 'idle', drawing = null, ink = [], count = 60, t = 0, last = 0, step = 0, laps = 0, misses = 0, answer = '', guessedAt = 0, preview = false, flash = 0, also = [], day = -1, tour = -1;
+
+// ---- maths: a closed line becomes 60 circles
+function resample(pts, n) {
+  const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const out = []; let j = 1;
+  for (let i = 0; i < n; i++) {
+    const s = d[d.length - 1] * i / n; while (j < d.length - 1 && d[j] < s) j++;
+    const f = (s - d[j - 1]) / (d[j] - d[j - 1] || 1);
+    out.push([lerp(pts[j - 1][0], pts[j][0], f), lerp(pts[j - 1][1], pts[j][1], f)]);
+  }
+  return out;
+}
+function toCircles(raw) {
+  let p = raw.slice();
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+  const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  const gap = Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]);
+  // Ends nearly meet: close the shape. Otherwise draw there and back, so no stray line joins the ends.
+  p = gap < size * .22 ? p.concat([p[0]]) : p.concat(p.slice(0, -1).reverse());
+  const M = 512, z = resample(p, M);
+  // centre on the middle of the box, not the mean of the ink, so it sits well on screen
+  const bx = (Math.max(...xs) + Math.min(...xs)) / 2, by = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const R = Math.max(...z.map(q => Math.hypot(q[0] - bx, q[1] - by))) || 1;
+  const c = [];
+  for (let k = -K; k <= K; k++) {
+    let re = 0, im = 0;
+    for (let i = 0; i < M; i++) { const a = -TAU * k * i / M, x = (z[i][0] - bx) / R, y = (z[i][1] - by) / R; re += x * Math.cos(a) - y * Math.sin(a); im += x * Math.sin(a) + y * Math.cos(a); }
+    c.push([k, re / M, im / M]);
+  }
+  return order(c);
+}
+function order(c) {
+  const mid = c.find(q => q[0] === 0), rest = c.filter(q => q[0] !== 0).sort((a, b) => Math.hypot(b[1], b[2]) - Math.hypot(a[1], a[2]));
+  return { mid: [mid[1], mid[2]], c: rest };
+}
+function pen(d, n, u, joints) {
+  let [x, y] = d.mid; if (joints) joints.push([x, y]);
+  for (let i = 0; i < n; i++) { const [k, re, im] = d.c[i], a = TAU * k * u, co = Math.cos(a), si = Math.sin(a); x += re * co - im * si; y += re * si + im * co; if (joints) joints.push([x, y]); }
+  return [x, y];
+}
+
+// ---- the riddle lives inside the link itself: letters and digits only, nothing stored on a server
+const b36 = (n, w) => n.toString(36).padStart(w, '0');
+function encode(d, word) {
+  const by = new Map(d.c.map(q => [q[0], q])); by.set(0, [0, ...d.mid]);
+  let s = '';
+  for (let k = -K; k <= K; k++) { const q = by.get(k); for (const v of [q[1], q[2]]) s += b36(clamp(Math.round((v + 1) * 647.5), 0, 1295), 2); }
+  let w = ''; for (let i = 0; i < word.length; i++) w += b36(word.charCodeAt(i) ^ (4321 + i * 777), 4);
+  return 'r1-' + w + '-' + s;
+}
+function decode(h) {
+  const m = /^#?r1-((?:[0-9a-z]{4}){1,18})-([0-9a-z]+)$/.exec(h); if (!m || m[2].length !== (2 * K + 1) * 4) return null;
+  const c = []; for (let k = -K, i = 0; k <= K; k++, i += 4) c.push([k, parseInt(m[2].substr(i, 2), 36) / 647.5 - 1, parseInt(m[2].substr(i + 2, 2), 36) / 647.5 - 1]);
+  let w = ''; for (let i = 0; i * 4 < m[1].length; i++) w += String.fromCharCode(parseInt(m[1].substr(i * 4, 4), 36) ^ (4321 + i * 777));
+  return { d: order(c), word: w };
+}
+
+// ---- drawing the machine
+function machine(g, d, n, u, cx, cy, R, lap, from = 0) {
+  const P = q => [cx + q[0] * R, cy + q[1] * R];
+  // the line so far
+  const S = 420, end = Math.max(1, Math.floor(u * S)), pts = [];
+  for (let i = 0; i <= end; i++) pts.push(P(pen(d, n, i / S)));
+  pts.push(P(pen(d, n, u)));
+  g.lineCap = g.lineJoin = 'round';
+  for (const [w, a] of [[R * .11, .13], [R * .035, 1]]) {
+    const chunk = a < 1 ? 20 : 5;
+    for (let i = 0; i < pts.length - 1; i += chunk) {
+      g.strokeStyle = rainbow(1 - Math.abs(1 - 2 * i / S), a); g.lineWidth = Math.max(w, a < 1 ? 10 : 4);
+      g.lineCap = a < 1 ? 'butt' : 'round';
+      g.beginPath(); g.moveTo(...pts[i]); for (let j = i + 1; j <= Math.min(i + chunk, pts.length - 1); j++) g.lineTo(...pts[j]); g.stroke();
+    }
+  }
+  // the circles
+  const J = []; pen(d, n, u, J);
+  for (let i = 0; i < n; i++) {
+    const r = Math.hypot(d.c[i][1], d.c[i][2]) * R; if (r < 1) continue;
+    const [x, y] = P(J[i]); g.strokeStyle = `rgba(242,242,247,${i < 1 ? .5 : .32})`; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+  }
+  g.strokeStyle = 'rgba(242,242,247,.9)'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath();
+  J.forEach((q, i) => i ? g.lineTo(...P(q)) : g.moveTo(...P(q))); g.stroke();
+  const tip = P(J.at(-1)); ball(g, tip[0], tip[1], Math.max(7, R * .06), clamp(1 - Math.abs(1 - 2 * u), 0, 1));
+}
+
+// A first shape, so the page is already moving when it opens: a heart, then a star, then a cat.
+const DEMOS = [
+  Array.from({ length: 90 }, (_, i) => { const a = i / 90 * TAU; return [16 * Math.sin(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]; }),
+  Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1; return [r * Math.cos(a), r * Math.sin(a)]; }),
+  (() => { const p = [[-.72, .1], [-.7, -.95], [-.28, -.56], [.28, -.56], [.7, -.95], [.72, .1]]; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI; p.push([.72 * Math.cos(a), .1 + .6 * Math.sin(a)]); } return p; })()
+].map(toCircles);
+
+const ctx = fitCanvas($('cv'), (w, h) => { W = w; H = h; });
+const guessLap = () => LADDER[Math.min(step, LADDER.length - 1)];
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  ctx.clearRect(0, 0, W, H);
+  const head = Math.min(150, Math.max(118, H * .22)), R = Math.min(W * .4, (H - head) * .46), cx = W / 2, cy = head + (H - head) / 2;
+  flash = Math.max(0, flash - dt * 1.6);
+  if (mode === 'ink') {
+    ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [w, c] of [[22, 'rgba(255,200,59,.15)'], [7, '#ffc83b']]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ink.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); }
+  } else {
+    t += dt / LAP;
+    let d, n;
+    if (mode === 'idle') { d = DEMOS[laps % DEMOS.length]; n = 60; } else { d = drawing; n = mode === 'guess' ? guessLap() : count; }
+    // each lap draws for 88% of the time, then holds the finished line
+    const u = Math.min(.9999, t / .88);
+    if (flash > 0) { const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.4); g.addColorStop(0, `rgba(255,200,59,${flash * .35})`); g.addColorStop(1, 'rgba(255,200,59,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    machine(ctx, d, n, u, cx, cy, R, laps);
+    if (t >= 1) {
+      t = 0; laps++;
+      if (mode === 'guess' && step < LADDER.length - 1) { step++; snd.step(step + 4, .5, .2, 'triangle'); paint(); }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- screens
+function paint() {
+  $('pIdle').hidden = mode !== 'idle'; $('pMake').hidden = mode !== 'made'; $('pRiddle').hidden = mode !== 'riddle'; $('pGuess').hidden = mode !== 'guess'; $('pEnd').hidden = mode !== 'end';
+  const s = $('sub'); s.textContent = '';
+  if (mode === 'idle') { $('title').textContent = 'Draw one line'; s.textContent = 'Use your finger. Spinning circles will copy it.'; }
+  if (mode === 'ink') $('title').textContent = 'Keep going';
+  if (mode === 'made') { $('title').textContent = count < 60 ? 'Can you still tell?' : 'Circles drew this'; $('nOut').textContent = count + (count > 1 ? ' circles' : ' circle'); }
+  if (mode === 'riddle') { $('title').textContent = 'Name it'; s.textContent = 'Your friend starts with only 2 circles.'; }
+  if (mode === 'guess') {
+    $('title').textContent = day >= 0 ? 'Today\'s riddle' : 'What is this?';
+    const b = document.createElement('span'); b.id = 'blanks'; b.textContent = [...answer].map(c => c === ' ' ? '\u2002' : '_').join('');
+    s.append(b, document.createElement('br'), guessLap() + ' circles' + (step < LADDER.length - 1 ? ', more every lap' : ''));
+  }
+  if (mode === 'end') {
+    $('title').textContent = answer;
+    s.textContent = guessedAt ? `You got it with ${guessedAt} circles` + (misses ? ` and ${misses} wrong ${misses > 1 ? 'guesses' : 'guess'}.` : ', first try.') : 'That one was hard. Get your revenge.';
+    $('brag').hidden = !guessedAt || (tour >= 0 && day < 0); $('more').hidden = tour < 0;
+  }
+}
+function go(m) { mode = m; paint(); }
+// ---- riddles of our own: one a day by the player's calendar, the rest as extras
+const dayNumber = () => { const n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(2026, 11, 23)) / 864e5); };
+function ours(i, today) {
+  const [words, c] = RIDDLES[((i % RIDDLES.length) + RIDDLES.length) % RIDDLES.length], [word, ...rest] = words.split('|');
+  startGuess(decode('r1-0000-' + c).d, word, rest); if (today) day = i; tour = i; paint();
+}
+function paintDaily() { const got = store.get('day-' + dayNumber()); $('daily').textContent = got === undefined || got === null ? 'Guess today\'s riddle' : got ? `Today: solved with ${got} circles` : 'See today\'s riddle again'; }
+function startGuess(d, word, others = []) { also = others; day = tour = -1; drawing = d; answer = word; step = laps = misses = guessedAt = 0; t = 0; $('guess').value = ''; go('guess'); }
+
+$('cv').addEventListener('pointerdown', e => {
+  if (mode !== 'idle' && mode !== 'made') return;
+  $('cv').setPointerCapture(e.pointerId); const r = $('cv').getBoundingClientRect();
+  ink = [[e.clientX - r.left, e.clientY - r.top]]; ink.id = e.pointerId; ink.before = mode; go('ink');
+});
+$('cv').addEventListener('pointermove', e => {
+  if (mode !== 'ink' || e.pointerId !== ink.id) return; const r = $('cv').getBoundingClientRect();
+  const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) {
+    const p = [q.clientX - r.left, q.clientY - r.top], l = ink.at(-1);
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2.5) { ink.push(p); if (ink.length % 9 === 0) snd.step(Math.round(clamp(1 - p[1] / H, 0, 1) * 12), .12, .16, 'triangle'); }
+  }
+});
+const lift = e => {
+  if (mode !== 'ink' || e.pointerId !== ink.id) return;
+  let len = 0; for (let i = 1; i < ink.length; i++) len += Math.hypot(ink[i][0] - ink[i - 1][0], ink[i][1] - ink[i - 1][1]);
+  if (len < 60) { go(ink.before); toast('Draw a longer line'); return; }
+  drawing = toCircles(ink); count = 60; $('n').value = 60; t = 0; laps = 0; flash = 1; snd.chord(3); go('made'); $('word').value = '';
+};
+$('cv').addEventListener('pointerup', lift); $('cv').addEventListener('pointercancel', lift);
+$('n').addEventListener('input', () => { count = +$('n').value; snd.step(count >> 2, .12, .1, 'triangle'); paint(); });
+paintDaily();
+$('again').addEventListener('click', () => { t = 0; go('idle'); });
+$('toRiddle').addEventListener('click', () => { count = 60; $('n').value = 60; go('riddle'); });
+$('back').addEventListener('click', () => go('made'));
+const cleanWord = () => { const w = $('word').value.trim().replace(/\s+/g, ' ').toLowerCase(); if (!w) { toast('Type what you drew first'); $('word').focus(); } return w; };
+$('tryIt').addEventListener('click', () => { const w = cleanWord(); if (!w) return; const r = decode(encode(drawing, w)); preview = true; startGuess(r.d, r.word); });
+$('pRiddle').addEventListener('submit', e => { e.preventDefault(); const w = cleanWord(); if (w) share('Guess what I drew. It starts with only 2 circles.', pageURL() + '#' + encode(drawing, w)); });
+const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/^(a|an|the)\s+/, '').replace(/[\s'’.\-!?]/g, '').replace(/(.{2,})s$/, '$1');
+// One slip is forgiven in words of five letters or more.
+function near(a, b) {
+  if (a === b) return true; if (b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+$('pGuess').addEventListener('submit', e => {
+  e.preventDefault(); const g = norm($('guess').value); if (!g) return;
+  if ([answer, ...also].some(w => near(g, norm(w)))) { guessedAt = guessLap(); $('guess').blur(); finish(); }
+  else { misses++; snd.tone(150, .25, .25, 'sawtooth', .7); toast('Not that one'); const p = $('guess'); p.classList.remove('nope'); void p.offsetWidth; p.classList.add('nope'); p.select(); }
+});
+function finish() { count = 60; t = 0; flash = guessedAt ? 1 : 0; if (guessedAt) snd.chord(6); if (day >= 0 && store.get('day-' + day) == null) store.set('day-' + day, guessedAt); paintDaily(); go('end'); }
+$('giveUp').addEventListener('click', finish);
+const bar = () => LADDER.map(n => n < guessedAt ? '⚪' : n === guessedAt ? '🟢' : '⚫').join('');
+$('daily').addEventListener('click', () => ours(dayNumber(), true));
+$('more').addEventListener('click', () => ours(tour + 1, false));
+$('brag').addEventListener('click', () => day >= 0 ? share(`Circle riddle ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${guessedAt} circles\n${bar()}`, pageURL()) : share(`I guessed this drawing from only ${guessedAt} circles. Can you?`, pageURL() + '#' + encode(drawing, answer)));
+$('mine').addEventListener('click', () => { t = 0; if (preview) { preview = false; go('riddle'); } else { try { history.replaceState(null, '', location.pathname); } catch {} go('idle'); } });
+
+// ---- video: one lap on a tall 720 x 1280 canvas, recorded live in the browser
+let ready = null;
+const TYPES = ['video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+const canFilm = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && TYPES.find(x => MediaRecorder.isTypeSupported(x));
+let saver = hosted || location.protocol === 'file:' ? { save: async ({ filename, data }) => { const f = new File([data], filename, { type: data.type }); if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); } } : null;
+$('video').hidden = !(saver && canFilm);
+if (!saver && canFilm) window.claude?.use?.('downloads').then(d => { if (d) { saver = d; $('video').hidden = false; } });
+$('video').addEventListener('click', async () => {
+  if (ready) { try { await saver.save(ready); } catch { toast('The video was not saved'); } ready = null; $('video').textContent = 'Save video'; return; }
+  const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const g = c.getContext('2d'), d = drawing, n = count, B = $('video');
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: canFilm, videoBitsPerSecond: 8e6 }), parts = [];
+  rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  rec.onstop = () => { const type = canFilm.split(';')[0]; ready = { filename: 'circle-riddle.' + type.split('/')[1], data: new Blob(parts, { type }) }; B.disabled = false; B.textContent = 'Video ready, save'; snd.chord(4); };
+  B.disabled = true; let t0 = 0;
+  const film = now => {
+    t0 ||= now; const s = (now - t0) / 1000, u = Math.min(.9999, s / 7);
+    g.fillStyle = '#07070c'; g.fillRect(0, 0, 720, 1280);
+    g.fillStyle = '#f2f2f7'; g.textAlign = 'center'; g.font = '900 62px Inter, sans-serif'; g.fillText('CAN YOU GUESS IT', 360, 250); g.fillText(`FROM ${n} CIRCLES?`.replace('1 CIRCLES', '1 CIRCLE'), 360, 318);
+    machine(g, d, n, u, 360, 720, 285, 0);
+    g.fillStyle = '#a9a9ba'; g.font = '800 28px Inter, sans-serif'; g.fillText('@tinyarenasims', 360, 1110);
+    B.textContent = `Filming ${Math.min(99, Math.round(s / 8.5 * 100))}%`;
+    if (s < 8.5) requestAnimationFrame(film); else rec.stop();
+  };
+  film(performance.now()); rec.start(500);
+  requestAnimationFrame(film);
+});
+$('n').addEventListener('input', () => { ready = null; if (!$('video').disabled) $('video').textContent = 'Save video'; });
+$('cv').addEventListener('pointerdown', () => { ready = null; if (!$('video').disabled) $('video').textContent = 'Save video'; });
+
+const fromLink = () => { const r = decode(location.hash); if (r) { preview = false; startGuess(r.d, r.word); return true; } };
+addEventListener('hashchange', fromLink);
+if (!fromLink()) {
+  const h = window.claude?.hot; h?.snapshot?.(() => drawing && mode !== 'guess' && mode !== 'end' ? { d: drawing, w: $('word').value } : null);
+  h?.ready?.(s => { if (s?.d && mode === 'idle') { drawing = s.d; $('word').value = s.w; go('made'); } });
+}
+paint(); requestAnimationFrame(frame);
+}
+</script></body></html>
